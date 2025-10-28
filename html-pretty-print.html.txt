@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      TSG B2B Globally - Tradesquare Global Wholesale Trading Platform
+    </title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <style>
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+      :root {
+          --primary-light: #2563eb;
+          --primary-dark: #64ffda;
+          --bg-light: #ffffff;
+          --bg-light-secondary: #f8f9fa;
+          --bg-dark: #0a192f;
+          --bg-dark-secondary: #112240;
+          --text-light: #1e293b;
+          --text-dark: #e6f1ff;
+          --glass-light: rgba(255, 255, 255, 0.8);
+          --glass-dark: rgba(17, 34, 64, 0.7);
+          --shadow-light: rgba(0, 0, 0, 0.1);
+          --shadow-dark: rgba(0, 0, 0, 0.3);
+      }
+      body {
+          font-family: 'Inter', sans-serif;
+          transition: background-color 0.3s ease, color 0.3s ease;
+          overflow-x: hidden;
+      }
+      body.dark-mode {
+          background-color: var(--bg-dark);
+          color: var(--text-dark);
+      }
+      body.light-mode {
+          background-color: var(--bg-light);
+          color: var(--text-light);
+      }
+      h1, h2, h3, h4, h5, h6 {
+          font-family: 'Poppins', sans-serif;
+      }
+      /* Particles Background */
+      #particles-js {
+          position: fixed;
+          width: 100%;
+          height: 100%;
+          top: 0;
+          left: 0;
+          z-index: -1;
+          opacity: 0.5;
+      }
+      /* Header Styles */
+      .header {
+          position: fixed;
+          top: 0;
+          width: 100%;
+          z-index: 1000;
+          backdrop-filter: blur(10px);
+          transition: all 0.3s ease;
+      }
+      .light-mode .header {
+          background: rgba(255, 255, 255, 0.95);
+          box-shadow: 0 4px 6px var(--shadow-light);
+      }
+      .dark-mode .header {
+          background: rgba(10, 25, 47, 0.95);
+          box-shadow: 0 4px 6px var(--shadow-dark);
+      }
+      /* Glass Card Effect */
+      .glass-card {
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          transition: all 0.3s ease;
+      }
+      .light-mode .glass-card {
+          background: var(--glass-light);
+          box-shadow: 0 8px 32px var(--shadow-light);
+      }
+      .dark-mode .glass-card {
+          background: var(--glass-dark);
+          box-shadow: 0 8px 32px var(--shadow-dark);
+      }
+      .glass-card:hover {
+          transform: translateY(-5px);
+      }
+      /* Button Styles */
+      .btn-primary {
+          position: relative;
+          overflow: hidden;
+          transition: all 0.3s ease;
+      }
+      .btn-primary::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.3);
+          transform: translate(-50%, -50%);
+          transition: width 0.6s, height 0.6s;
+      }
+      .btn-primary:hover::before {
+          width: 300px;
+          height: 300px;
+      }
+      .light-mode .btn-primary {
+          background: linear-gradient(135deg, #2563eb, #1d4ed8);
+          color: white;
+      }
+      .dark-mode .btn-primary {
+          background: linear-gradient(135deg, #64ffda, #3dd9b3);
+          color: #0a192f;
+      }
+      /* Toggle Switch */
+      .toggle-switch {
+          width: 60px;
+          height: 30px;
+          background: #cbd5e1;
+          border-radius: 30px;
+          position: relative;
+          cursor: pointer;
+          transition: background 0.3s ease;
+      }
+      .dark-mode .toggle-switch {
+          background: #1e293b;
+      }
+      .toggle-switch::before {
+          content: '☀';
+          position: absolute;
+          width: 26px;
+          height: 26px;
+          background: white;
+          border-radius: 50%;
+          top: 2px;
+          left: 2px;
+          transition: all 0.3s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 14px;
+      }
+      .dark-mode .toggle-switch::before {
+          content: '🌙';
+          left: 32px;
+          background: #0a192f;
+      }
+      /* Sidebar Styles */
+      .sidebar {
+          position: fixed;
+          left: -300px;
+          top: 80px;
+          width: 300px;
+          height: calc(100vh - 80px);
+          overflow-y: auto;
+          transition: left 0.3s ease;
+          z-index: 999;
+          backdrop-filter: blur(10px);
+          padding: 20px;
+      }
+      .sidebar.active {
+          left: 0;
+      }
+      .light-mode .sidebar {
+          background: rgba(255, 255, 255, 0.95);
+          box-shadow: 4px 0 10px var(--shadow-light);
+      }
+      .dark-mode .sidebar {
+          background: rgba(17, 34, 64, 0.95);
+          box-shadow: 4px 0 10px var(--shadow-dark);
+      }
+      .sidebar::-webkit-scrollbar {
+          width: 6px;
+      }
+      .sidebar::-webkit-scrollbar-track {
+          background: transparent;
+      }
+      .sidebar::-webkit-scrollbar-thumb {
+          background: rgba(100, 255, 218, 0.3);
+          border-radius: 3px;
+      }
+      .category-item {
+          cursor: pointer;
+          padding: 12px 15px;
+          margin: 5px 0;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+      }
+      .light-mode .category-item:hover {
+          background: rgba(37, 99, 235, 0.1);
+      }
+      .dark-mode .category-item:hover {
+          background: rgba(100, 255, 218, 0.1);
+      }
+      .category-item.active {
+          font-weight: 600;
+      }
+      .light-mode .category-item.active {
+          background: rgba(37, 99, 235, 0.15);
+          color: var(--primary-light);
+      }
+      .dark-mode .category-item.active {
+          background: rgba(100, 255, 218, 0.15);
+          color: var(--primary-dark);
+      }
+      .subcategory-list {
+          max-height: 0;
+          overflow: hidden;
+          transition: max-height 0.3s ease;
+          padding-left: 15px;
+      }
+      .subcategory-list.active {
+          max-height: 1000px;
+      }
+      .subcategory-item {
+          padding: 8px 12px;
+          margin: 3px 0;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 14px;
+          transition: all 0.3s ease;
+      }
+      .light-mode .subcategory-item:hover {
+          background: rgba(37, 99, 235, 0.08);
+      }
+      .dark-mode .subcategory-item:hover {
+          background: rgba(100, 255, 218, 0.08);
+      }
+      /* Product Card */
+      .product-card {
+          position: relative;
+          overflow: hidden;
+          border-radius: 12px;
+          transition: all 0.3s ease;
+          cursor: pointer;
+      }
+      .product-card::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(135deg, transparent, rgba(100, 255, 218, 0.1));
+          opacity: 0;
+          transition: opacity 0.3s ease;
+      }
+      .product-card:hover::before {
+          opacity: 1;
+      }
+      .product-card:hover {
+          transform: translateY(-8px) scale(1.02);
+      }
+      /* Selection Checkbox */
+      .product-checkbox {
+          position: absolute;
+          top: 10px;
+          left: 10px;
+          z-index: 10;
+          cursor: pointer;
+      }
+      /* Modal Styles */
+      .modal {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.7);
+          z-index: 10000;
+          align-items: center;
+          justify-content: center;
+          backdrop-filter: blur(5px);
+      }
+      .modal.active {
+          display: flex;
+      }
+      .modal-content {
+          max-width: 800px;
+          width: 90%;
+          max-height: 90vh;
+          overflow-y: auto;
+          border-radius: 16px;
+          position: relative;
+          animation: modalSlideIn 0.3s ease;
+      }
+      @keyframes modalSlideIn {
+          from {
+              transform: translateY(-50px);
+              opacity: 0;
+          }
+          to {
+              transform: translateY(0);
+              opacity: 1;
+          }
+      }
+      .light-mode .modal-content {
+          background: white;
+      }
+      .dark-mode .modal-content {
+          background: var(--bg-dark-secondary);
+      }
+      /* Hero Section */
+      .hero-section {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+          overflow: hidden;
+      }
+      .hero-content {
+          z-index: 1;
+      }
+      /* Animated Gradient Text */
+      .gradient-text {
+          background: linear-gradient(135deg, #2563eb, #64ffda, #2563eb);
+          background-size: 200% 200%;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: gradientShift 3s ease infinite;
+      }
+      @keyframes gradientShift {
+          0%, 100% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+      }
+      /* Location Card */
+      .location-card {
+          position: relative;
+          overflow: hidden;
+      }
+      .location-card::after {
+          content: '';
+          position: absolute;
+          top: -50%;
+          right: -50%;
+          width: 200%;
+          height: 200%;
+          background: linear-gradient(45deg, transparent, rgba(100, 255, 218, 0.1), transparent);
+          transform: rotate(45deg);
+          transition: all 0.5s ease;
+      }
+      .location-card:hover::after {
+          animation: shine 1.5s ease;
+      }
+      @keyframes shine {
+          0% { top: -50%; right: -50%; }
+          100% { top: 150%; right: 150%; }
+      }
+      /* Testimonial Slider */
+      .testimonial-slider {
+          display: flex;
+          overflow-x: auto;
+          scroll-snap-type: x mandatory;
+          scroll-behavior: smooth;
+          gap: 20px;
+          padding: 20px 0;
+      }
+      .testimonial-slider::-webkit-scrollbar {
+          height: 8px;
+      }
+      .testimonial-slider::-webkit-scrollbar-track {
+          background: rgba(100, 255, 218, 0.1);
+          border-radius: 10px;
+      }
+      .testimonial-slider::-webkit-scrollbar-thumb {
+          background: var(--primary-dark);
+          border-radius: 10px;
+      }
+      .testimonial-card {
+          min-width: 350px;
+          scroll-snap-align: start;
+      }
+      /* Form Input Styles */
+      .form-input {
+          width: 100%;
+          padding: 12px 16px;
+          border-radius: 8px;
+          border: 1px solid rgba(100, 255, 218, 0.2);
+          transition: all 0.3s ease;
+          font-family: 'Inter', sans-serif;
+      }
+      .light-mode .form-input {
+          background: rgba(255, 255, 255, 0.9);
+          color: var(--text-light);
+      }
+      .dark-mode .form-input {
+          background: rgba(17, 34, 64, 0.5);
+          color: var(--text-dark);
+      }
+      .form-input:focus {
+          outline: none;
+          border-color: var(--primary-dark);
+          box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+      }
+      /* AI Suggestions */
+      .ai-suggestion {
+          padding: 8px 12px;
+          margin: 5px;
+          border-radius: 20px;
+          cursor: pointer;
+          display: inline-block;
+          font-size: 14px;
+          transition: all 0.3s ease;
+      }
+      .light-mode .ai-suggestion {
+          background: rgba(37, 99, 235, 0.1);
+          color: var(--primary-light);
+      }
+      .dark-mode .ai-suggestion {
+          background: rgba(100, 255, 218, 0.1);
+          color: var(--primary-dark);
+      }
+      .ai-suggestion:hover {
+          transform: scale(1.05);
+      }
+      /* Floating Animation */
+      @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-20px); }
+      }
+      .float-animation {
+          animation: float 3s ease-in-out infinite;
+      }
+      /* Pulse Animation */
+      @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+      }
+      .pulse-animation {
+          animation: pulse 2s ease-in-out infinite;
+      }
+      /* Mobile Menu Toggle */
+      .mobile-menu-btn {
+          display: none;
+      }
+      @media (max-width: 768px) {
+          .mobile-menu-btn {
+              display: block;
+          }
+          .desktop-nav {
+              display: none;
+          }
+          .sidebar {
+              width: 280px;
+          }
+          .testimonial-card {
+              min-width: 300px;
+          }
+      }
+      /* Smooth Scrolling */
+      html {
+          scroll-behavior: smooth;
+      }
+      /* Section Padding */
+      .section-padding {
+          padding: 80px 20px;
+      }
+      /* Currency Badge */
+      .currency-badge {
+          padding: 6px 12px;
+          border-radius: 20px;
+          font-weight: 600;
+          font-size: 14px;
+      }
+      .light-mode .currency-badge {
+          background: linear-gradient(135deg, #2563eb, #1d4ed8);
+          color: white;
+      }
+      .dark-mode .currency-badge {
+          background: linear-gradient(135deg, #64ffda, #3dd9b3);
+          color: #0a192f;
+      }
+      /* Overlay for sidebar */
+      .sidebar-overlay {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.5);
+          z-index: 998;
+      }
+      .sidebar-overlay.active {
+          display: block;
+      }
+      /* Stats Counter */
+      .stat-number {
+          font-size: 3rem;
+          font-weight: 800;
+          line-height: 1;
+      }
+      /* Feature Icon */
+      .feature-icon {
+          width: 60px;
+          height: 60px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 12px;
+          margin-bottom: 20px;
+          transition: all 0.3s ease;
+      }
+      .light-mode .feature-icon {
+          background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.2));
+      }
+      .dark-mode .feature-icon {
+          background: linear-gradient(135deg, rgba(100, 255, 218, 0.1), rgba(100, 255, 218, 0.2));
+      }
+      .feature-icon:hover {
+          transform: scale(1.1) rotate(5deg);
+      }
+      /* Enhanced Product Grid for Catalogue - More Items Visible */
+      #productGrid {
+          display: grid;
+          grid-template-columns: repeat(1, minmax(0, 1fr));
+      }
+      @media (min-width: 640px) { #productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 1024px) { #productGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      @media (min-width: 1280px) { #productGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      @media (min-width: 1536px) { #productGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } } /* Show 6+ items on large screens */
+      .product-checkbox:checked + .product-card {
+          border: 2px solid var(--primary-dark);
+      }
+    </style>
+  </head>
+  <body class="light-mode">
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="container mx-auto px-4 py-4">
+        <div class="flex items-center justify-between">
+          <!-- Logo - Updated with TSG B2B Globally -->
+          <div class="flex items-center space-x-3">
+            <button class="mobile-menu-btn text-2xl" onclick="toggleSidebar()">
+              <i class="fas fa-bars"></i>
+            </button>
+            <div class="flex items-center space-x-2">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center"
+              >
+                <span class="text-white font-bold text-xl">TSG</span>
+              </div>
+              <div>
+                <h1 class="text-xl font-bold">TSG B2B Globally</h1>
+                <p class="text-xs opacity-70">
+                  Tradesquare Global Wholesale Trading FZE
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Navigation -->
+          <nav class="desktop-nav hidden md:flex items-center space-x-6">
+            <a href="#home" class="hover:opacity-70 transition">Home</a>
+            <a href="#about" class="hover:opacity-70 transition">About</a>
+            <a href="#products" class="hover:opacity-70 transition">Products</a>
+            <a href="#contact" class="hover:opacity-70 transition">Contact</a>
+          </nav>
+
+          <!-- Right Side -->
+          <div class="flex items-center space-x-4">
+            <span class="currency-badge">AED</span>
+            <div class="toggle-switch" onclick="toggleDarkMode()"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="mb-6">
+        <h3 class="text-lg font-bold mb-4 flex items-center">
+          <i class="fas fa-th-large mr-2"></i>
+          Product Categories
+        </h3>
+      </div>
+      <!-- Category 1: Automotive -->
+      <div class="category-item" onclick="toggleCategory('automotive')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-car mr-3"></i>
+            <span>Automotive Parts</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="automotive-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="automotive-list">
+        <div class="subcategory-item" onclick="filterProducts('Engine Parts')">
+          Engine Parts
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Brake Systems')">
+          Brake Systems
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Suspension & Steering')"
+        >
+          Suspension & Steering
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Electrical Components')"
+        >
+          Electrical Components
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Body Parts')">
+          Body Parts
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Interior & Exterior')"
+        >
+          Interior & Exterior
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Transmission & Drivetrain')"
+        >
+          Transmission & Drivetrain
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Cooling System')"
+        >
+          Cooling System
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Fuel System')">
+          Fuel System
+        </div>
+      </div>
+      <!-- Category 2: Mobile & Gadgets -->
+      <div class="category-item" onclick="toggleCategory('mobile')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-mobile-alt mr-3"></i>
+            <span>Mobile & Gadgets</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="mobile-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="mobile-list">
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Smartphones & Tablets')"
+        >
+          Smartphones & Tablets
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Mobile Accessories')"
+        >
+          Mobile Accessories
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Wearable Technology')"
+        >
+          Wearable Technology
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Audio Devices')">
+          Audio Devices
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Electronic Gadgets')"
+        >
+          Electronic Gadgets
+        </div>
+      </div>
+      <!-- Category 3: Packaging -->
+      <div class="category-item" onclick="toggleCategory('packaging')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-box mr-3"></i>
+            <span>Packaging Materials</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="packaging-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="packaging-list">
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Cardboard Boxes')"
+        >
+          Cardboard Boxes & Cartons
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Plastic Packaging')"
+        >
+          Plastic Packaging
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Protective Packaging')"
+        >
+          Protective Packaging
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Adhesive Tapes')"
+        >
+          Adhesive Tapes & Labels
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Industrial Packaging')"
+        >
+          Industrial Packaging
+        </div>
+      </div>
+      <!-- Category 4: FMCG -->
+      <div class="category-item" onclick="toggleCategory('fmcg')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-shopping-basket mr-3"></i>
+            <span>FMCG</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="fmcg-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="fmcg-list">
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Food & Beverages')"
+        >
+          Food & Beverages
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Personal Care')">
+          Personal Care
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Household Essentials')"
+        >
+          Household Essentials
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Confectionery')">
+          Confectionery
+        </div>
+      </div>
+      <!-- Category 5: Computers -->
+      <div class="category-item" onclick="toggleCategory('computers')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-laptop mr-3"></i>
+            <span>Computers & Tech</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="computers-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="computers-list">
+        <div class="subcategory-item" onclick="filterProducts('Laptops')">
+          Laptops & Storage
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Desktops')">
+          Desktops
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Components')">
+          Components
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Peripherals')">
+          Peripherals
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Software')">
+          Software
+        </div>
+      </div>
+      <!-- Category 6: Baby & Kids -->
+      <div class="category-item" onclick="toggleCategory('baby')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-baby mr-3"></i>
+            <span>Mother, Baby & Kids</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="baby-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="baby-list">
+        <div class="subcategory-item" onclick="filterProducts('Baby Food')">
+          Baby Food
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Toys')">
+          Toys
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Kids Clothing')">
+          Clothing
+        </div>
+        <div class="subcategory-item" onclick="filterProducts('Baby Care')">
+          Baby Care
+        </div>
+      </div>
+      <!-- Category 7: Smart Solutions -->
+      <div class="category-item" onclick="toggleCategory('smart')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-lightbulb mr-3"></i>
+            <span>Smart Solutions</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="smart-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="smart-list">
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Smart Home Devices')"
+        >
+          Smart Home Devices
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Office Automation')"
+        >
+          Office Automation
+        </div>
+      </div>
+      <!-- Category 8: Gaming -->
+      <div class="category-item" onclick="toggleCategory('gaming')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-gamepad mr-3"></i>
+            <span>Gaming</span>
+          </div>
+          <i
+            class="fas fa-chevron-down transition-transform"
+            id="gaming-icon"
+          ></i>
+        </div>
+      </div>
+      <div class="subcategory-list" id="gaming-list">
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Gaming Consoles')"
+        >
+          Gaming Consoles
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Gaming Controllers')"
+        >
+          Gaming Controllers
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Gaming Headsets')"
+        >
+          Gaming Headsets
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Gaming Accessories')"
+        >
+          Gaming Accessories
+        </div>
+        <div
+          class="subcategory-item"
+          onclick="filterProducts('Gaming Software')"
+        >
+          Gaming Software
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main style="margin-top: 80px;">
+      <!-- Hero Section - Updated Banner Label -->
+      <section id="home" class="hero-section section-padding">
+        <div class="container mx-auto px-4 text-center hero-content">
+          <div data-aos="fade-up">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+              <span class="gradient-text">TSG B2B Globally</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-4 opacity-80">
+              Your Trusted B2B Wholesale Trading Partner
+            </p>
+            <p class="text-lg mb-8 opacity-70 max-w-3xl mx-auto">
+              Connecting businesses worldwide with premium automotive parts,
+              electronics, FMCG, and more. Experience seamless global trade with
+              competitive pricing in AED.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+              <button
+                class="btn-primary px-8 py-4 rounded-full font-semibold text-lg"
+                onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})"
+              >
+                Explore Products
+              </button>
+              <button
+                class="glass-card px-8 py-4 rounded-full font-semibold text-lg"
+                onclick="openRFQModal()"
+              >
+                Request Quote
+              </button>
+            </div>
+          </div>
+          <!-- Stats -->
+          <div
+            class="grid grid-cols-2 md:grid-cols-4 gap-8 mt-16"
+            data-aos="fade-up"
+            data-aos-delay="200"
+          >
+            <div class="glass-card p-6 rounded-xl">
+              <div class="stat-number gradient-text">200+</div>
+              <p class="mt-2 opacity-70">Product Categories</p>
+            </div>
+            <div class="glass-card p-6 rounded-xl">
+              <div class="stat-number gradient-text">50+</div>
+              <p class="mt-2 opacity-70">Countries Served</p>
+            </div>
+            <div class="glass-card p-6 rounded-xl">
+              <div class="stat-number gradient-text">10K+</div>
+              <p class="mt-2 opacity-70">Happy Clients</p>
+            </div>
+            <div class="glass-card p-6 rounded-xl">
+              <div class="stat-number gradient-text">24/7</div>
+              <p class="mt-2 opacity-70">Support</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="section-padding">
+        <div class="container mx-auto px-4">
+          <div class="text-center mb-12" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+              About TSG B2B Globally
+            </h2>
+            <p class="text-lg opacity-70 max-w-3xl mx-auto">
+              Leading the future of B2B wholesale trading with innovation,
+              reliability, and global reach.
+            </p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div data-aos="fade-right">
+              <div class="glass-card p-8 rounded-2xl">
+                <h3 class="text-2xl font-bold mb-4">Our Mission</h3>
+                <p class="opacity-80 mb-6">
+                  To revolutionize global wholesale trading by providing
+                  businesses with access to premium products, competitive
+                  pricing, and exceptional service. We bridge continents and
+                  connect suppliers with buyers through our innovative B2B
+                  platform.
+                </p>
+                <h3 class="text-2xl font-bold mb-4">Why Choose Us?</h3>
+                <ul class="space-y-3">
+                  <li class="flex items-start">
+                    <i
+                      class="fas fa-check-circle text-2xl mr-3 mt-1"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                    <span
+                      >Extensive product range across 8 major categories</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <i
+                      class="fas fa-check-circle text-2xl mr-3 mt-1"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                    <span
+                      >Competitive pricing in AED with transparent
+                      quotations</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <i
+                      class="fas fa-check-circle text-2xl mr-3 mt-1"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                    <span
+                      >Global presence with offices in USA, UK, and UAE</span
+                    >
+                  </li>
+                  <li class="flex items-start">
+                    <i
+                      class="fas fa-check-circle text-2xl mr-3 mt-1"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                    <span>AI-powered RFQ system for instant quotations</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div data-aos="fade-left">
+              <div class="grid grid-cols-2 gap-6">
+                <div
+                  class="glass-card p-6 rounded-xl text-center float-animation"
+                >
+                  <div class="feature-icon mx-auto">
+                    <i
+                      class="fas fa-globe text-3xl"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                  </div>
+                  <h4 class="font-bold text-lg mb-2">Global Network</h4>
+                  <p class="text-sm opacity-70">
+                    Worldwide shipping & logistics
+                  </p>
+                </div>
+                <div
+                  class="glass-card p-6 rounded-xl text-center float-animation"
+                  style="animation-delay: 0.2s"
+                >
+                  <div class="feature-icon mx-auto">
+                    <i
+                      class="fas fa-shield-alt text-3xl"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                  </div>
+                  <h4 class="font-bold text-lg mb-2">Quality Assured</h4>
+                  <p class="text-sm opacity-70">Certified products only</p>
+                </div>
+                <div
+                  class="glass-card p-6 rounded-xl text-center float-animation"
+                  style="animation-delay: 0.4s"
+                >
+                  <div class="feature-icon mx-auto">
+                    <i
+                      class="fas fa-headset text-3xl"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                  </div>
+                  <h4 class="font-bold text-lg mb-2">24/7 Support</h4>
+                  <p class="text-sm opacity-70">Always here to help</p>
+                </div>
+                <div
+                  class="glass-card p-6 rounded-xl text-center float-animation"
+                  style="animation-delay: 0.6s"
+                >
+                  <div class="feature-icon mx-auto">
+                    <i
+                      class="fas fa-bolt text-3xl"
+                      style="color: var(--primary-dark)"
+                    ></i>
+                  </div>
+                  <h4 class="font-bold text-lg mb-2">Fast Delivery</h4>
+                  <p class="text-sm opacity-70">Express shipping available</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Global Presence Section -->
+      <section id="contact" class="section-padding">
+        <div class="container mx-auto px-4">
+          <div class="text-center mb-12" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+              Our Global Presence
+            </h2>
+            <p class="text-lg opacity-70">
+              Serving businesses across three continents with local expertise
+            </p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-8">
+            <!-- USA Office -->
+            <div
+              class="location-card glass-card p-8 rounded-2xl"
+              data-aos="fade-up"
+              data-aos-delay="100"
+            >
+              <div class="text-center mb-6">
+                <div class="text-6xl mb-4">🇺🇸</div>
+                <h3 class="text-2xl font-bold mb-2">United States</h3>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-start">
+                  <i
+                    class="fas fa-map-marker-alt mt-1 mr-3"
+                    style="color: var(--primary-dark)"
+                  ></i>
+                  <div>
+                    <p class="font-semibold">4283 Express Lane</p>
+                    <p class="opacity-70">Suite AE12984</p>
+                    <p class="opacity-70">Sarasota, FL 34249</p>
+                  </div>
+                </div>
+                <div class="flex items-center">
+                  <i
+                    class="fas fa-phone mr-3"
+                    style="color: var(--primary-dark)"
+                  ></i>
+                  <a href="tel:+19415386941" class="hover:opacity-70"
+                    >+1 (941) 538-6941</a
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- UK Office -->
+            <div
+              class="location-card glass-card p-8 rounded-2xl"
+              data-aos="fade-up"
+              data-aos-delay="200"
+            >
+              <div class="text-center mb-6">
+                <div class="text-6xl mb-4">🇬🇧</div>
+                <h3 class="text-2xl font-bold mb-2">United Kingdom</h3>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-start">
+                  <i
+                    class="fas fa-map-marker-alt mt-1 mr-3"
+                    style="color: var(--primary-dark)"
+                  ></i>
+                  <div>
+                    <p class="font-semibold">Suite AE12984</p>
+                    <p class="opacity-70">Unit 9, Skyport Drive</p>
+                    <p class="opacity-70">West Drayton, Middx UB7 0LB</p>
+                  </div>
+                </div>
+                <div class="flex items-center">
+                  <i
+                    class="fas fa-phone mr-3"
+                    style="color: var(--primary-dark)"
+                  ></i>
+                  <a href="tel:+4401753210551" class="hover:opacity-70"
+                    >+44 0175 321 0551</a
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- UAE Office - Updated Location -->
+            <div
+              class="location-card glass-card p-8 rounded-2xl"
+              data-aos="fade-up"
+              data-aos-delay="300"
+            >
+              <div class="text-center mb-6">
+                <div class="text-6xl mb-4">🇦🇪</div>
+                <h3 class="text-2xl font-bold mb-2">United Arab Emirates</h3>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-start">
+                  <i
+                    class="fas fa-map-marker-alt mt-1 mr-3"
+                    style="color: var(--primary-dark)"
+                  ></i>
+                  <div>
+                    <p class="font-semibold">Dubai, UAE</p>
+                    <p class="opacity-70">Free Zone</p>
+                    <p class="opacity-70">Contact for details</p>
+                  </div>
+                </div>
+                <div class="flex items-center">
+                  <i
+                    class="fas fa-phone mr-3"
+                    style="color: var(--primary-dark)"
+                  ></i>
+                  <a href="tel:+971585868632" class="hover:opacity-70"
+                    >+971 5858 686 32</a
+                  >
+                </div>
+                <div class="flex items-center">
+                  <i
+                    class="fas fa-envelope mr-3"
+                    style="color: var(--primary-dark)"
+                  ></i>
+                  <a
+                    href="mailto:business@trade-square.store"
+                    class="hover:opacity-70"
+                    >business@trade-square.store</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Section - Enhanced Catalogue with Checkboxes & Compact Grid -->
+      <section id="products" class="section-padding">
+        <div class="container mx-auto px-4">
+          <div class="text-center mb-12" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+              Our Product Range - TSG B2B Globally
+            </h2>
+            <p class="text-lg opacity-70 mb-6">
+              Explore our extensive catalog of premium wholesale products
+            </p>
+            <button
+              class="btn-primary px-6 py-3 rounded-full"
+              onclick="toggleSidebar()"
+            >
+              <i class="fas fa-filter mr-2"></i>
+              Browse Categories
+            </button>
+          </div>
+          <!-- Bulk Selection Controls -->
+          <div class="flex justify-between items-center mb-6">
+            <button
+              id="selectAll"
+              class="btn-primary px-4 py-2 rounded-lg"
+              onclick="toggleSelectAll()"
+            >
+              Select All
+            </button>
+            <span id="selectedCount" class="opacity-70">0 items selected</span>
+          </div>
+          <!-- Product Grid - Responsive for Many Items -->
+          <div id="productGrid" class="gap-6">
+            <!-- Products dynamically loaded here with checkboxes -->
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section class="section-padding">
+        <div class="container mx-auto px-4">
+          <div class="text-center mb-12" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">How It Works</h2>
+            <p class="text-lg opacity-70">
+              Simple steps to start your wholesale journey
+            </p>
+          </div>
+          <div class="grid md:grid-cols-4 gap-8">
+            <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+              <div class="glass-card p-8 rounded-2xl">
+                <div
+                  class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-2xl font-bold"
+                >
+                  1
+                </div>
+                <h3 class="text-xl font-bold mb-3">Browse Products</h3>
+                <p class="opacity-70">
+                  Explore our extensive catalog across 8 major categories
+                </p>
+              </div>
+            </div>
+            <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+              <div class="glass-card p-8 rounded-2xl">
+                <div
+                  class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-2xl font-bold"
+                >
+                  2
+                </div>
+                <h3 class="text-xl font-bold mb-3">Request Quote</h3>
+                <p class="opacity-70">Submit RFQ with AI-powered suggestions</p>
+              </div>
+            </div>
+            <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+              <div class="glass-card p-8 rounded-2xl">
+                <div
+                  class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-2xl font-bold"
+                >
+                  3
+                </div>
+                <h3 class="text-xl font-bold mb-3">Get Pricing</h3>
+                <p class="opacity-70">
+                  Receive competitive quotes in AED within 24 hours
+                </p>
+              </div>
+            </div>
+            <div class="text-center" data-aos="fade-up" data-aos-delay="400">
+              <div class="glass-card p-8 rounded-2xl">
+                <div
+                  class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-2xl font-bold"
+                >
+                  4
+                </div>
+                <h3 class="text-xl font-bold mb-3">Place Order</h3>
+                <p class="opacity-70">
+                  Confirm and receive your products globally
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials -->
+      <section class="section-padding">
+        <div class="container mx-auto px-4">
+          <div class="text-center mb-12" data-aos="fade-up">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+              What Our Clients Say
+            </h2>
+            <p class="text-lg opacity-70">Trusted by businesses worldwide</p>
+          </div>
+          <div class="testimonial-slider" data-aos="fade-up">
+            <div class="testimonial-card glass-card p-8 rounded-2xl">
+              <div class="flex items-center mb-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold mr-4"
+                >
+                  JD
+                </div>
+                <div>
+                  <h4 class="font-bold">John Davidson</h4>
+                  <p class="text-sm opacity-70">CEO, AutoParts Inc.</p>
+                </div>
+              </div>
+              <div class="mb-4">
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+              </div>
+              <p class="opacity-80">
+                "Tradesquare Global has been our trusted partner for automotive
+                parts. Their pricing in AED is competitive, and delivery is
+                always on time. Highly recommended!"
+              </p>
+            </div>
+            <div class="testimonial-card glass-card p-8 rounded-2xl">
+              <div class="flex items-center mb-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold mr-4"
+                >
+                  SA
+                </div>
+                <div>
+                  <h4 class="font-bold">Sarah Ahmed</h4>
+                  <p class="text-sm opacity-70">Procurement Manager, TechHub</p>
+                </div>
+              </div>
+              <div class="mb-4">
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+              </div>
+              <p class="opacity-80">
+                "The AI-powered RFQ system is a game-changer! We get instant
+                quotes and the product range is incredible. Best B2B platform
+                we've used."
+              </p>
+            </div>
+            <div class="testimonial-card glass-card p-8 rounded-2xl">
+              <div class="flex items-center mb-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold mr-4"
+                >
+                  MK
+                </div>
+                <div>
+                  <h4 class="font-bold">Michael Khan</h4>
+                  <p class="text-sm opacity-70">Director, Global Retail</p>
+                </div>
+              </div>
+              <div class="mb-4">
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+              </div>
+              <p class="opacity-80">
+                "Outstanding service! From FMCG to electronics, they have
+                everything we need. The global presence ensures smooth
+                operations across all our markets."
+              </p>
+            </div>
+            <div class="testimonial-card glass-card p-8 rounded-2xl">
+              <div class="flex items-center mb-4">
+                <div
+                  class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold mr-4"
+                >
+                  LP
+                </div>
+                <div>
+                  <h4 class="font-bold">Lisa Peterson</h4>
+                  <p class="text-sm opacity-70">Owner, BabyWorld</p>
+                </div>
+              </div>
+              <div class="mb-4">
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+                <i class="fas fa-star" style="color: #fbbf24"></i>
+              </div>
+              <p class="opacity-80">
+                "Their baby and kids product range is exceptional. Quality
+                products at wholesale prices with excellent customer support.
+                Couldn't ask for more!"
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA Section -->
+      <section class="section-padding">
+        <div class="container mx-auto px-4">
+          <div
+            class="glass-card p-12 rounded-3xl text-center"
+            data-aos="zoom-in"
+          >
+            <h2 class="text-4xl md:text-5xl font-bold mb-6">
+              Ready to Start Trading with TSG B2B Globally?
+            </h2>
+            <p class="text-xl mb-8 opacity-80 max-w-2xl mx-auto">
+              Join thousands of businesses worldwide who trust Tradesquare
+              Global for their wholesale needs. Get started today with
+              competitive AED pricing!
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+              <button
+                class="btn-primary px-8 py-4 rounded-full font-semibold text-lg"
+                onclick="openRFQModal()"
+              >
+                <i class="fas fa-file-invoice mr-2"></i>
+                Request Quote Now
+              </button>
+              <a
+                href="mailto:business@trade-square.store"
+                class="glass-card px-8 py-4 rounded-full font-semibold text-lg inline-block"
+              >
+                <i class="fas fa-envelope mr-2"></i>
+                Contact Us
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer - Updated with New Details -->
+    <footer
+      class="section-padding"
+      style="background: linear-gradient(135deg, rgba(10, 25, 47, 0.95), rgba(17, 34, 64, 0.95));"
+    >
+      <div class="container mx-auto px-4">
+        <div class="grid md:grid-cols-4 gap-8 mb-8">
+          <!-- Company Info -->
+          <div>
+            <div class="flex items-center space-x-2 mb-4">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center"
+              >
+                <span class="text-white font-bold text-xl">TSG</span>
+              </div>
+              <h3 class="text-xl font-bold" style="color: var(--text-dark)">
+                TSG B2B Globally
+              </h3>
+            </div>
+            <p class="opacity-70 mb-4" style="color: var(--text-dark)">
+              Your trusted B2B wholesale trading partner across the globe.
+            </p>
+            <div class="flex space-x-4">
+              <a
+                href="#"
+                class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to- cyan-400 flex items-center justify-center hover:scale-110 transition"
+              >
+                <i class="fab fa-facebook-f text-white"></i>
+              </a>
+              <a
+                href="#"
+                class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to- cyan-400 flex items-center justify-center hover:scale-110 transition"
+              >
+                <i class="fab fa-twitter text-white"></i>
+              </a>
+              <a
+                href="#"
+                class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to- cyan-400 flex items-center justify-center hover:scale-110 transition"
+              >
+                <i class="fab fa-linkedin-in text-white"></i>
+              </a>
+              <a
+                href="#"
+                class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to- cyan-400 flex items-center justify-center hover:scale-110 transition"
+              >
+                <i class="fab fa-instagram text-white"></i>
+              </a>
+            </div>
+          </div>
+          <!-- Quick Links -->
+          <div>
+            <h4 class="text-lg font-bold mb-4" style="color: var(--text-dark)">
+              Quick Links
+            </h4>
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#home"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: var(--text-dark)"
+                  >Home</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#about"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: var(--text-dark)"
+                  >About Us</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#products"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: var(--text-dark)"
+                  >Products</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#contact"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: var(--text-dark)"
+                  >Contact</a
+                >
+              </li>
+            </ul>
+          </div>
+          <!-- Product Categories -->
+          <div>
+            <h4 class="text-lg font-bold mb-4" style="color: var(--text-dark)">
+              Categories
+            </h4>
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: 
+                                var(--text-dark)"
+                  >Automotive Parts</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: 
+                                var(--text-dark)"
+                  >Electronics</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: 
+                                var(--text-dark)"
+                  >FMCG</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  class="opacity-70 hover:opacity-100 transition"
+                  style="color: 
+                                var(--text-dark)"
+                  >Smart Solutions</a
+                >
+              </li>
+            </ul>
+          </div>
+          <!-- Contact Info - Updated -->
+          <div>
+            <h4 class="text-lg font-bold mb-4" style="color: var(--text-dark)">
+              Contact
+            </h4>
+            <ul class="space-y-3">
+              <li
+                class="flex items-center opacity-70"
+                style="color: var(--text-dark)"
+              >
+                <i
+                  class="fas fa-envelope mr-2"
+                  style="color: var(--primary-dark)"
+                ></i>
+                business@trade-square.store
+              </li>
+              <li
+                class="flex items-center opacity-70"
+                style="color: var(--text-dark)"
+              >
+                <i
+                  class="fas fa-phone mr-2"
+                  style="color: var(--primary-dark)"
+                ></i>
+                +971 5858 686 32
+              </li>
+              <li
+                class="flex items-center opacity-70"
+                style="color: var(--text-dark)"
+              >
+                <i
+                  class="fas fa-map-marker-alt mr-2"
+                  style="color: var(--primary-dark)"
+                ></i>
+                Dubai, UAE
+              </li>
+            </ul>
+            <p class="mt-4 opacity-70 text-sm" style="color: var(--text-dark)">
+              Business inquiries: business@trade-square.store | Mobile: +971
+              5858 686 32 | Location: Dubai, UAE
+            </p>
+          </div>
+        </div>
+        <div class="border-t border-gray-700 pt-8 text-center">
+          <p class="opacity-70" style="color: var(--text-dark)">
+            &copy; 2025 TSG B2B Globally - Tradesquare Global Wholesale Trading
+            FZE. All rights reserved.
+          </p>
+          <div class="mt-4 space-x-4">
+            <a
+              href="#"
+              class="opacity-70 hover:opacity-100 transition"
+              style="color: var(--text-dark)"
+              >Privacy Policy</a
+            >
+            <span class="opacity-50" style="color: var(--text-dark)">|</span>
+            <a
+              href="#"
+              class="opacity-70 hover:opacity-100 transition"
+              style="color: var(--text-dark)"
+              >Terms of Service</a
+            >
+            <span class="opacity-50" style="color: var(--text-dark)">|</span>
+            <a
+              href="#"
+              class="opacity-70 hover:opacity-100 transition"
+              style="color: var(--text-dark)"
+              >Cookie Policy</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- RFQ Modal - Updated Email -->
+    <div id="rfqModal" class="modal">
+      <div class="modal-content glass-card p-8">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-3xl font-bold">
+            <i class="fas fa-robot mr-2" style="color: var(--primary-dark)"></i>
+            AI-Powered RFQ
+          </h3>
+          <button
+            onclick="closeRFQModal()"
+            class="text-3xl hover:scale-110 transition"
+          >
+            &times;
+          </button>
+        </div>
+        <div
+          id="aiSuggestions"
+          class="mb-6 p-4 rounded-lg"
+          style="background: rgba(100, 255, 218, 0.05); border: 1px solid rgba(100, 255, 218, 0.2);"
+        >
+          <p class="font-semibold mb-2">
+            <i
+              class="fas fa-lightbulb mr-2"
+              style="color: var(--primary-dark)"
+            ></i>
+            AI Suggestions:
+          </p>
+          <div id="suggestionsList" class="flex flex-wrap gap-2">
+            <!-- AI suggestions will be added here -->
+          </div>
+        </div>
+        <form id="rfqForm" class="space-y-4">
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold">Product Category *</label>
+              <select
+                id="productCategory"
+                class="form-input"
+                required
+                onchange="updateAISuggestions()"
+              >
+                <option value="">Select Category</option>
+                <option value="Automotive Parts">Automotive Parts</option>
+                <option value="Mobile & Gadgets">Mobile & Gadgets</option>
+                <option value="Packaging Materials">Packaging Materials</option>
+                <option value="FMCG">FMCG</option>
+                <option value="Computers & Tech">Computers & Tech</option>
+                <option value="Mother, Baby & Kids">Mother, Baby & Kids</option>
+                <option value="Smart Solutions">Smart Solutions</option>
+                <option value="Gaming">Gaming</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold"
+                >Specific Product/Item *</label
+              >
+              <input
+                type="text"
+                id="specificProduct"
+                class="form-input"
+                placeholder="e.g., Brake Pads"
+                required
+              />
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold"
+                >Quantity Required *</label
+              >
+              <input
+                type="number"
+                id="quantity"
+                class="form-input"
+                placeholder="Enter quantity"
+                required
+                min="1"
+              />
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold">Target Price (AED)</label>
+              <input
+                type="number"
+                id="targetPrice"
+                class="form-input"
+                placeholder="Your budget in AED"
+                step="0.01"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block mb-2 font-semibold">Delivery Location *</label>
+            <input
+              type="text"
+              id="deliveryLocation"
+              class="form-input"
+              placeholder="City, Country"
+              required
+            />
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold">Company Name *</label>
+              <input
+                type="text"
+                id="companyName"
+                class="form-input"
+                placeholder="Your company"
+                required
+              />
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold">Contact Person *</label>
+              <input
+                type="text"
+                id="contactPerson"
+                class="form-input"
+                placeholder="Your name"
+                required
+              />
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold">Email *</label>
+              <input
+                type="email"
+                id="email"
+                class="form-input"
+                placeholder="your@email.com"
+                required
+              />
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold">Phone *</label>
+              <input
+                type="tel"
+                id="phone"
+                class="form-input"
+                placeholder="+971 XX XXX XXXX"
+                required
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block mb-2 font-semibold"
+              >Additional Requirements</label
+            >
+            <textarea
+              id="additionalReq"
+              class="form-input"
+              rows="4"
+              placeholder="Any specific requirements, certifications needed, delivery timeline, etc."
+            ></textarea>
+          </div>
+          <div class="flex gap-4">
+            <button
+              type="submit"
+              class="btn-primary px-8 py-3 rounded-full font-semibold flex-1"
+            >
+              <i class="fas fa-paper-plane mr-2"></i>
+              Submit RFQ
+            </button>
+            <button
+              type="button"
+              onclick="closeRFQModal()"
+              class="glass-card px-8 py-3 rounded-full font-semibold"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- AOS Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+      // Initialize AOS
+      AOS.init({
+          duration: 1000,
+          once: true,
+          offset: 100
+      });
+
+      // Particles.js Configuration
+      particlesJS('particles-js', {
+          particles: {
+              number: { value: 80, density: { enable: true, value_area: 800 } },
+              color: { value: '#64ffda' },
+              shape: { type: 'circle' },
+              opacity: { value: 0.3, random: true },
+              size: { value: 3, random: true },
+              line_linked: {
+                  enable: true,
+                  distance: 150,
+                  color: '#64ffda',
+                  opacity: 0.2,
+                  width: 1
+              },
+              move: {
+                  enable: true,
+                  speed: 2,
+                  direction: 'none',
+                  random: true,
+                  straight: false,
+                  out_mode: 'out',
+                  bounce: false
+              }
+          },
+          interactivity: {
+              detect_on: 'canvas',
+              events: {
+                  onhover: { enable: true, mode: 'grab' },
+                  onclick: { enable: true, mode: 'push' },
+                  resize: true
+              },
+              modes: {
+                  grab: { distance: 140, line_linked: { opacity: 0.5 } },
+                  push: { particles_nb: 4 }
+              }
+          },
+          retina_detect: true
+      });
+
+      // Dark Mode Toggle
+      function toggleDarkMode() {
+          const body = document.body;
+          if (body.classList.contains('light-mode')) {
+              body.classList.remove('light-mode');
+              body.classList.add('dark-mode');
+          } else {
+              body.classList.remove('dark-mode');
+              body.classList.add('light-mode');
+          }
+      }
+
+      // Sidebar Toggle
+      function toggleSidebar() {
+          const sidebar = document.getElementById('sidebar');
+          const overlay = document.querySelector('.sidebar-overlay');
+          sidebar.classList.toggle('active');
+          overlay.classList.toggle('active');
+      }
+
+      // Category Toggle
+      function toggleCategory(categoryId) {
+          const list = document.getElementById(categoryId + '-list');
+          const icon = document.getElementById(categoryId + '-icon');
+          list.classList.toggle('active');
+          if (list.classList.contains('active')) {
+              icon.style.transform = 'rotate(180deg)';
+          } else {
+              icon.style.transform = 'rotate(0deg)';
+          }
+      }
+
+      // Product Data
+      const products = [
+          // Automotive
+          { name: 'Camshafts', category: 'Engine Parts', price: 450, image: 'https://picsum.photos/seed/camshaft/400/300', description: 'High-performance camshafts for various vehicle models' },
+          { name: 'Brake Pads', category: 'Brake Systems', price: 85, image: 'https://picsum.photos/seed/brakepads/400/300', description: 'Premium quality brake pads with long lifespan' },
+          { name: 'Shock Absorbers', category: 'Suspension & Steering', price: 320, image: 'https://picsum.photos/seed/shocks/400/300', description: 'Advanced suspension components' },
+          { name: 'Alternators', category: 'Electrical Components', price: 280, image: 'https://picsum.photos/seed/alternator/400/300', description: 'Reliable alternators for all makes' },
+          { name: 'Head Lights', category: 'Body Parts', price: 195, image: 'https://picsum.photos/seed/headlight/400/300', description: 'LED and halogen headlight assemblies' },
+          { name: 'Window Regulators', category: 'Interior & Exterior', price: 125, image: 'https://picsum.photos/seed/window/400/300', description: 'Power window regulator systems' },
+          // Mobile & Gadgets
+          { name: 'iPhone 15 Pro', category: 'Smartphones & Tablets', price: 3999, image: 'https://picsum.photos/seed/iphone/400/300', description: 'Latest iOS devices in bulk' },
+          { name: 'Samsung Galaxy S24', category: 'Smartphones & Tablets', price: 3499, image: 'https://picsum.photos/seed/samsung/400/300', description: 'Premium Android smartphones' },
+          { name: 'Phone Cases', category: 'Mobile Accessories', price: 15, image: 'https://picsum.photos/seed/cases/400/300', description: 'Protective cases for all models' },
+          { name: 'Apple Watch', category: 'Wearable Technology', price: 1299, image: 'https://picsum.photos/seed/watch/400/300', description: 'Smartwatches and fitness trackers' },
+          { name: 'AirPods Pro', category: 'Audio Devices', price: 899, image: 'https://picsum.photos/seed/airpods/400/300', description: 'Wireless earbuds and headphones' },
+          // Packaging
+          { name: 'Corrugated Boxes', category: 'Cardboard Boxes', price: 2.5, image: 'https://picsum.photos/seed/boxes/400/300', description: 'Various sizes of shipping boxes' },
+          { name: 'Plastic Containers', category: 'Plastic Packaging', price: 1.8, image: 'https://picsum.photos/seed/containers/400/300', description: 'Food-grade plastic containers' },
+          { name: 'Bubble Wrap', category: 'Protective Packaging', price: 45, image: 'https://picsum.photos/seed/bubble/400/300', description: 'Protective packaging materials' },
+          { name: 'Packing Tape', category: 'Adhesive Tapes', price: 12, image: 'https://picsum.photos/seed/tape/400/300', description: 'Heavy-duty packing tape rolls' },
+          // FMCG
+          { name: 'Snack Packs', category: 'Food & Beverages', price: 25, image: 'https://picsum.photos/seed/snacks/400/300', description: 'Assorted snack packages' },
+          { name: 'Skincare Set', category: 'Personal Care', price: 89, image: 'https://picsum.photos/seed/skincare/400/300', description: 'Premium skincare products' },
+          { name: 'Cleaning Supplies', category: 'Household Essentials', price: 35, image: 'https://picsum.photos/seed/cleaning/400/300', description: 'Complete cleaning solution kits' },
+          { name: 'Chocolate Boxes', category: 'Confectionery', price: 45, image: 'https://picsum.photos/seed/chocolate/400/300', description: 'Premium chocolate assortments' },
+          // Computers
+          { name: 'MacBook Pro', category: 'Laptops', price: 5999, image: 'https://picsum.photos/seed/macbook/400/300', description: 'Latest MacBook models' },
+          { name: 'Gaming Desktop', category: 'Desktops', price: 4500, image: 'https://picsum.photos/seed/desktop/400/300', description: 'High-performance gaming PCs' },
+          { name: 'Intel i9 CPU', category: 'Components', price: 1899, image: 'https://picsum.photos/seed/cpu/400/300', description: 'Latest generation processors' },
+          { name: '4K Monitor', category: 'Peripherals', price: 899, image: 'https://picsum.photos/seed/monitor/400/300', description: 'Ultra HD displays' },
+          { name: 'Windows 11 Pro', category: 'Software', price: 599, image: 'https://picsum.photos/seed/windows/400/300', description: 'Operating system licenses' },
+          // Baby & Kids
+          { name: 'Baby Formula', category: 'Baby Food', price: 75, image: 'https://picsum.photos/seed/formula/400/300', description: 'Premium infant formula' },
+          { name: 'Educational Toys', category: 'Toys', price: 45, image: 'https://picsum.photos/seed/toys/400/300', description: 'Learning and development toys' },
+          { name: 'Kids Clothing', category: 'Kids Clothing', price: 35, image: 'https://picsum.photos/seed/clothing/400/300', description: 'Comfortable kids apparel' },
+          { name: 'Baby Stroller', category: 'Baby Care', price: 450, image: 'https://picsum.photos/seed/stroller/400/300', description: 'Premium baby strollers' },
+          // Smart Solutions
+          { name: 'Smart Bulbs', category: 'Smart Home Devices', price: 65, image: 'https://picsum.photos/seed/bulbs/400/300', description: 'WiFi-enabled LED bulbs' },
+          { name: 'Security Camera', category: 'Smart Home Devices', price: 299, image: 'https://picsum.photos/seed/camera/400/300', description: 'HD security cameras' },
+          { name: 'Smart Projector', category: 'Office Automation', price: 1299, image: 'https://picsum.photos/seed/projector/400/300', description: '4K smart projectors' },
+          // Gaming
+          { name: 'PlayStation 5', category: 'Gaming Consoles', price: 1999, image: 'https://picsum.photos/seed/ps5/400/300', description: 'Latest gaming consoles' },
+          { name: 'Xbox Controller', category: 'Gaming Controllers', price: 249, image: 'https://picsum.photos/seed/controller/400/300', description: 'Wireless gaming controllers' },
+          { name: 'Gaming Headset', category: 'Gaming Headsets', price: 349, image: 'https://picsum.photos/seed/headset/400/300', description: 'Surround sound headsets' },
+          { name: 'Gaming Keyboard', category: 'Gaming Accessories', price: 399, image: 'https://picsum.photos/seed/keyboard/400/300', description: 'Mechanical gaming keyboards' }
+      ];
+
+      // Load Products - Updated for Checkboxes & Compact View
+      function loadProducts(filter = null) {
+          const grid = document.getElementById('productGrid');
+          grid.innerHTML = '';
+          const filteredProducts = filter
+              ? products.filter(p => p.category === filter)
+              : products;
+          filteredProducts.forEach((product, index) => {
+              const checkbox = document.createElement('input');
+              checkbox.type = 'checkbox';
+              checkbox.className = 'product-checkbox';
+              checkbox.id = `product-${index}`;
+              const card = document.createElement('div');
+              card.className = 'product-card glass-card p-6 rounded-xl relative';
+              card.setAttribute('data-aos', 'fade-up');
+              card.onclick = (e) => {
+                  if (e.target.type !== 'checkbox') openRFQModal(product);
+              };
+              card.innerHTML = `
+                  <div class="relative overflow-hidden rounded-lg mb-4">
+                      <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+                      <div class="absolute top-2 right-2 bg-gradient-to-br from-blue-500 to-cyan-400 text-white px-3 py-1 rounded-full text-sm font-bold">
+                          AED ${product.price}
+                      </div>
+                  </div>
+                  <h3 class="text-xl font-bold mb-2">${product.name}</h3>
+                  <p class="text-sm opacity-70 mb-3">${product.category}</p>
+                  <p class="text-sm opacity-80 mb-4">${product.description}</p>
+                  <button class="btn-primary w-full py-2 rounded-lg font-semibold">
+                      <i class="fas fa-file-invoice mr-2"></i>
+                      Request Quote
+                  </button>
+              `;
+              card.prepend(checkbox); // Add checkbox
+              grid.appendChild(card);
+          });
+          updateSelectedCount();
+      }
+
+      // Bulk Selection
+      function toggleSelectAll() {
+          const checkboxes = document.querySelectorAll('.product-checkbox');
+          const selectAll = document.getElementById('selectAll');
+          const isChecked = selectAll.textContent === 'Select All';
+          checkboxes.forEach(cb => cb.checked = isChecked);
+          selectAll.textContent = isChecked ? 'Deselect All' : 'Select All';
+          updateSelectedCount();
+      }
+
+      function updateSelectedCount() {
+          const checked = document.querySelectorAll('.product-checkbox:checked').length;
+          document.getElementById('selectedCount').textContent = `${checked} items selected`;
+      }
+
+      // Filter Products
+      function filterProducts(category) {
+          loadProducts(category);
+          if (window.innerWidth < 768) {
+              toggleSidebar();
+          }
+          document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      // RFQ Modal Functions
+      function openRFQModal(product = null) {
+          const modal = document.getElementById('rfqModal');
+          modal.classList.add('active');
+          if (product) {
+              document.getElementById('productCategory').value = getCategoryGroup(product.category);
+              document.getElementById('specificProduct').value = product.name;
+              updateAISuggestions();
+          }
+      }
+
+      function closeRFQModal() {
+          const modal = document.getElementById('rfqModal');
+          modal.classList.remove('active');
+      }
+
+      function getCategoryGroup(category) {
+          const categoryMap = {
+              'Engine Parts': 'Automotive Parts',
+              'Brake Systems': 'Automotive Parts',
+              'Suspension & Steering': 'Automotive Parts',
+              'Electrical Components': 'Automotive Parts',
+              'Body Parts': 'Automotive Parts',
+              'Interior & Exterior': 'Automotive Parts',
+              'Smartphones & Tablets': 'Mobile & Gadgets',
+              'Mobile Accessories': 'Mobile & Gadgets',
+              'Wearable Technology': 'Mobile & Gadgets',
+              'Audio Devices': 'Mobile & Gadgets',
+              'Cardboard Boxes': 'Packaging Materials',
+              'Plastic Packaging': 'Packaging Materials',
+              'Protective Packaging': 'Packaging Materials',
+              'Adhesive Tapes': 'Packaging Materials',
+              'Food & Beverages': 'FMCG',
+              'Personal Care': 'FMCG',
+              'Household Essentials': 'FMCG',
+              'Confectionery': 'FMCG',
+              'Laptops': 'Computers & Tech',
+              'Desktops': 'Computers & Tech',
+              'Components': 'Computers & Tech',
+              'Peripherals': 'Computers & Tech',
+              'Software': 'Computers & Tech',
+              'Baby Food': 'Mother, Baby & Kids',
+              'Toys': 'Mother, Baby & Kids',
+              'Kids Clothing': 'Mother, Baby & Kids',
+              'Baby Care': 'Mother, Baby & Kids',
+              'Smart Home Devices': 'Smart Solutions',
+              'Office Automation': 'Smart Solutions',
+              'Gaming Consoles': 'Gaming',
+              'Gaming Controllers': 'Gaming',
+              'Gaming Headsets': 'Gaming',
+              'Gaming Accessories': 'Gaming'
+          };
+          return categoryMap[category] || category;
+      }
+
+      // AI Suggestions
+      const aiSuggestionsData = {
+          'Automotive Parts': [
+              'Bulk order discount available',
+              'OEM quality guaranteed',
+              'Express shipping to UAE',
+              'Installation guide included',
+              'Warranty: 12 months'
+          ],
+          'Mobile & Gadgets': [
+              'Latest models in stock',
+              'Unlocked devices available',
+              'Bulk pricing for 100+ units',
+              'Official warranty included',
+              'Free accessories bundle'
+          ],
+          'Packaging Materials': [
+              'Custom sizes available',
+              'Eco-friendly options',
+              'Volume discounts',
+              'Fast turnaround time',
+              'Free samples available'
+          ],
+          'FMCG': [
+              'Long shelf life products',
+              'Certified quality',
+              'Mixed pallets available',
+              'Regular restocking',
+              'Competitive wholesale rates'
+          ],
+          'Computers & Tech': [
+              'Latest generation products',
+              'Bulk licensing available',
+              'Technical support included',
+              'Extended warranty options',
+              'Corporate pricing'
+          ],
+          'Mother, Baby & Kids': [
+              'Safety certified products',
+              'Age-appropriate selection',
+              'Hypoallergenic options',
+              'Bulk family packs',
+              'Educational value'
+          ],
+          'Smart Solutions': [
+              'IoT integration ready',
+              'Energy efficient',
+              'Remote control enabled',
+              'Easy installation',
+              'Smart home compatible'
+          ],
+          'Gaming': [
+              'Latest releases',
+              'Bundle deals available',
+              'Region-free options',
+              'Accessories included',
+              'Trade-in programs'
+          ]
+      };
+
+      function updateAISuggestions() {
+          const category = document.getElementById('productCategory').value;
+          const suggestionsList = document.getElementById('suggestionsList');
+          if (category && aiSuggestionsData[category]) {
+              suggestionsList.innerHTML = '';
+              aiSuggestionsData[category].forEach(suggestion => {
+                  const badge = document.createElement('span');
+                  badge.className = 'ai-suggestion';
+                  badge.innerHTML = `<i class="fas fa-magic mr-1"></i>${suggestion}`;
+                  suggestionsList.appendChild(badge);
+              });
+          } else {
+              suggestionsList.innerHTML = '<span class="opacity-70">Select a category to see AI suggestions</span>';
+          }
+      }
+
+      // Form Submission - Updated Email
+      document.getElementById('rfqForm').addEventListener('submit', function(e) {
+          e.preventDefault();
+          const formData = {
+              category: document.getElementById('productCategory').value,
+              product: document.getElementById('specificProduct').value,
+              quantity: document.getElementById('quantity').value,
+              targetPrice: document.getElementById('targetPrice').value,
+              location: document.getElementById('deliveryLocation').value,
+              company: document.getElementById('companyName').value,
+              contact: document.getElementById('contactPerson').value,
+              email: document.getElementById('email').value,
+              phone: document.getElementById('phone').value,
+              requirements: document.getElementById('additionalReq').value
+          };
+          console.log('RFQ Submitted:', formData);
+          alert(
+              '✅\n Thank you! Your RFQ has been submitted successfully.\n\nOur team will review ' +
+              'your request and send you a competitive quote in AED within 24 hours.\n\nReference: RFQ-' +
+              Date.now()
+          );
+          closeRFQModal();
+          this.reset();
+      });
+
+      // Initialize
+      loadProducts();
+
+      // Close modal on outside click
+      document.getElementById('rfqModal').addEventListener('click', function(e) {
+          if (e.target === this) {
+              closeRFQModal();
+          }
+      });
+
+      // Listen for checkbox changes
+      document.addEventListener('change', function(e) {
+          if (e.target.classList.contains('product-checkbox')) {
+              updateSelectedCount();
+          }
+      });
+    </script>
+  </body>
+</html>
