@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2B Wholesale Platform - Development Workflow</title>
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and base styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Custom styling for code blocks */
+        .code-block {
+            background-color: #1f2937; /* Dark gray background */
+            color: #d1d5db; /* Light gray text */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        .code-block code {
+            font-family: monospace;
+        }
+        /* Style for task lists */
+        .task-list li {
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        .task-list li::before {
+            content: '•';
+            color: #3b82f6; /* Blue bullet point */
+            font-weight: bold;
+            display: inline-block;
+            width: 1rem;
+            margin-left: -1.5rem;
+            position: absolute;
+            left: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#1e3a8a', // Dark Blue
+                        'secondary': '#3b82f6', // Bright Blue
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+
+        // Global configuration for Firebase and Gemini API
+        const apiKey = "";
+        const GEMINI_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+        
+        // --- Gemini API Helper Functions ---
+
+        async function fetchWithExponentialBackoff(url, options, maxRetries = 5) {
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 && attempt < maxRetries - 1) {
+                        const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    if (attempt === maxRetries - 1) {
+                        throw error;
+                    }
+                    const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        async function generateContent(systemInstruction, userQuery, isGrounded = false, generationConfig = null) {
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+            };
+
+            if (isGrounded) {
+                payload.tools = [{ "google_search": {} }];
+            }
+
+            if (generationConfig) {
+                payload.generationConfig = generationConfig;
+            }
+
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            const response = await fetchWithExponentialBackoff(API_URL, options);
+            const result = await response.json();
+            
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                const text = candidate.content.parts[0].text;
+                
+                let sources = [];
+                const groundingMetadata = candidate.groundingMetadata;
+                if (isGrounded && groundingMetadata && groundingMetadata.groundingAttributions) {
+                    sources = groundingMetadata.groundingAttributions
+                        .map(attribution => ({
+                            uri: attribution.web?.uri,
+                            title: attribution.web?.title,
+                        }))
+                        .filter(source => source.uri && source.title);
+                }
+                
+                return { text, sources };
+            } else {
+                console.error("Gemini API returned an unexpected structure:", result);
+                return { text: "Error: Could not generate content. Please check the console for details.", sources: [] };
+            }
+        }
+
+
+        // --- Feature 1: AI Risk Analyst (Grounding) ---
+
+        async function runRiskAnalysis() {
+            const outputDiv = document.getElementById('risk-analysis-output');
+            const button = document.getElementById('risk-analysis-button');
+            outputDiv.innerHTML = '<div class="text-secondary font-medium mt-3">Analyzing plan and checking against real-world risks...</div>';
+            button.disabled = true;
+
+            try {
+                // Get the entire body content as the prompt
+                const planContent = document.body.innerText;
+                
+                const systemPrompt = "You are a senior software architect specializing in large-scale B2B e-commerce platforms. Based on the provided development plan, analyze potential technology risks, scope creep, and security vulnerabilities related to the chosen stack and features. Provide the top three risks with mitigation strategies, referencing external sources if possible.";
+                
+                const { text, sources } = await generateContent(systemPrompt, planContent, true);
+
+                let outputHtml = `<div class="p-4 mt-4 bg-red-50 border-l-4 border-red-500 rounded-md">
+                                    <p class="font-bold text-lg text-red-700">AI Risk Assessment:</p>
+                                    <div class="mt-2 text-gray-800">${text}</div>
+                                </div>`;
+
+                if (sources.length > 0) {
+                    const sourceList = sources.map(s => `<a href="${s.uri}" target="_blank" class="text-xs text-blue-600 hover:text-blue-800 truncate block">${s.title}</a>`).join('');
+                    outputHtml += `<div class="mt-3 p-2 bg-gray-100 rounded-md text-sm">
+                                        <p class="font-bold text-gray-700">Sources:</p>
+                                        ${sourceList}
+                                    </div>`;
+                }
+
+                outputDiv.innerHTML = outputHtml;
+
+            } catch (error) {
+                outputDiv.innerHTML = `<div class="text-red-600 mt-3">Error during analysis: ${error.message}. Please try again later.</div>`;
+                console.error("Risk Analysis Error:", error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+
+        // --- Feature 2: AI Workflow Template Generator (Structured JSON) ---
+
+        async function generateWorkflowRule() {
+            const promptInput = document.getElementById('workflow-prompt');
+            const outputDiv = document.getElementById('workflow-output');
+            const button = document.getElementById('workflow-button');
+            const userQuery = promptInput.value.trim();
+
+            if (!userQuery) {
+                outputDiv.innerHTML = '<p class="text-red-500 mt-2">Please enter a description for the workflow rule.</p>';
+                return;
+            }
+
+            outputDiv.innerHTML = '<div class="text-secondary font-medium mt-3">Generating structured workflow rule...</div>';
+            button.disabled = true;
+
+            try {
+                const systemPrompt = "You are a Workflow Rule Engine assistant. Convert the user's natural language request into a strict JSON workflow rule object. The rule MUST contain a 'name', a 'trigger', an array of 'conditions', and an array of 'actions'. Use 'cart.abandoned', 'order.placed', 'customer.registered' for triggers. Conditions must use operators like '>', '=', '<'. Actions must use 'send_email', 'update_status', or 'notify_admin'. The output must be valid JSON according to the schema.";
+
+                const generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "name": { "type": "STRING", "description": "A short, descriptive name for the rule." },
+                            "trigger": { "type": "STRING", "description": "The event that starts the workflow (e.g., 'cart.abandoned')." },
+                            "conditions": {
+                                "type": "ARRAY",
+                                "description": "A list of criteria that must be met.",
+                                "items": {
+                                    "type": "OBJECT",
+                                    "properties": {
+                                        "field": { "type": "STRING" },
+                                        "operator": { "type": "STRING", "enum": [">", "<", "=", "in", "!="] },
+                                        "value": { "type": "STRING" }
+                                    },
+                                    "propertyOrdering": ["field", "operator", "value"]
+                                }
+                            },
+                            "actions": {
+                                "type": "ARRAY",
+                                "description": "A list of actions to execute if conditions are met.",
+                                "items": {
+                                    "type": "OBJECT",
+                                    "properties": {
+                                        "type": { "type": "STRING", "enum": ["send_email", "update_status", "notify_admin"] },
+                                        "details": { "type": "STRING", "description": "Specific action data, e.g., template name or status code." }
+                                    },
+                                    "propertyOrdering": ["type", "details"]
+                                }
+                            }
+                        }
+                    }
+                };
+
+                const { text } = await generateContent(systemPrompt, userQuery, false, generationConfig);
+                
+                // Pretty print the JSON output
+                const parsedJson = JSON.parse(text);
+                const prettyJson = JSON.stringify(parsedJson, null, 2);
+
+                outputDiv.innerHTML = `
+                    <p class="font-bold text-primary mt-4 mb-2">Generated Rule (JSON):</p>
+                    <div class="code-block whitespace-pre-wrap">${prettyJson}</div>
+                `;
+
+            } catch (error) {
+                outputDiv.innerHTML = `<div class="text-red-600 mt-3">Error generating JSON: ${error.message}. Ensure your prompt is clear.</div>`;
+                console.error("Workflow Generator Error:", error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+
+        // --- Feature 3: AI KPI Technical Logger (Simple Text) ---
+
+        async function analyzeKPIs() {
+            const outputDiv = document.getElementById('kpi-analysis-output');
+            const button = document.getElementById('kpi-analysis-button');
+            outputDiv.innerHTML = '<div class="text-secondary font-medium mt-3">Analyzing KPIs and deriving technical logging requirements...</div>';
+            button.disabled = true;
+
+            try {
+                const kpiList = document.getElementById('kpi-list').innerText;
+
+                const userQuery = `Analyze these Key Performance Indicators (KPIs) for a B2B platform: ${kpiList}. For each KPI, provide a concise, technical description of the exact data points that must be captured and logged for accurate measurement, suitable for a lead developer. Structure the response clearly by KPI, using bullet points for data points.`;
+                
+                const systemPrompt = "You are a data architect and lead developer. Your task is to define precise logging requirements for tracking e-commerce KPIs.";
+                
+                const { text } = await generateContent(systemPrompt, userQuery, false, null);
+
+                outputDiv.innerHTML = `<div class="p-4 mt-4 bg-green-50 border-l-4 border-green-500 rounded-md">
+                                        <p class="font-bold text-lg text-green-700">AI KPI Logging Requirements:</p>
+                                        <div class="mt-2 text-gray-800 prose max-w-none">${text.replace(/\n/g, '<br>')}</div>
+                                      </div>`;
+
+            } catch (error) {
+                outputDiv.innerHTML = `<div class="text-red-600 mt-3">Error analyzing KPIs: ${error.message}. Please try again later.</div>`;
+                console.error("KPI Analysis Error:", error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+    </script>
+
+    <header class="bg-primary text-white py-8 shadow-xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-center tracking-tight">
+                B2B Wholesale Platform — Development Workflow
+            </h1>
+            <p class="text-center text-primary-200 mt-2 text-lg">
+                A Comprehensive Plan for Enterprise E-Commerce System Development
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- Project Overview -->
+        <section class="mb-10 p-6 bg-white rounded-xl shadow-lg border-l-4 border-secondary">
+            <h2 class="text-2xl font-bold mb-3 text-primary">Project Overview</h2>
+            <p class="text-lg">Building a comprehensive B2B/wholesale e-commerce platform with 9 core feature modules to serve diverse customer types and complex pricing requirements.</p>
+        </section>
+
+        <!-- Dynamic Phase Sections -->
+        <div id="phases">
+
+            <!-- Phase 1: Foundation & Architecture (Weeks 1-4) -->
+            <section class="phase mb-12">
+                <h2 class="text-3xl font-extrabold mb-6 text-primary border-b-2 border-secondary pb-2">Phase 1: Foundation & Architecture (Weeks 1-4)</h2>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                    <!-- Feature 1.1 Technical Stack Decision -->
+                    <div class="feature bg-white p-6 rounded-lg shadow hover:shadow-lg transition duration-300">
+                        <h3 class="text-xl font-semibold mb-3 text-secondary border-b pb-2">1.1 Technical Stack Decision</h3>
+                        <p class="font-medium text-gray-700 mb-2">Choose your technology stack:</p>
+
+                        <h4 class="font-bold mt-3">Recommended Stack:</h4>
+                        <div class="code-block">
+                            <code>
+Backend: Node.js + NestJS<br>
+Frontend: React + Next.js<br>
+Database: PostgreSQL<br>
+Cache: Redis<br>
+Search: Elasticsearch (for product catalogs)<br>
+Queue: Bull/RabbitMQ (for async workflows)<br>
+Storage: AWS S3 / Google Cloud Storage
+                            </code>
+                        </div>
+                    </div>
+
+                    <!-- Feature 1.2 Database Schema Design -->
+                    <div class="feature bg-white p-6 rounded-lg shadow hover:shadow-lg transition duration-300">
+                        <h3 class="text-xl font-semibold mb-3 text-secondary border-b pb-2">1.2 Database Schema Design</h3>
+                        <p class="font-medium text-gray-700 mb-2">Core Tables to Design:</p>
+                        <div class="code-block h-64 overflow-y-auto">
+                            <code>
+-- User Management<br>
+users<br>
+companies<br>
+user_roles<br>
+customer_types<br><br>
+
+-- Product & Catalog<br>
+products<br>
+product_variants<br>
+categories<br>
+custom_catalogs<br>
+catalog_assignments<br><br>
+
+-- Pricing<br>
+price_rules<br>
+customer_pricing<br>
+volume_discounts<br>
+price_tiers<br><br>
+
+-- Orders & Quotes<br>
+orders<br>
+order_items<br>
+quotes<br>
+purchase_orders<br><br>
+
+-- Workflow Automation<br>
+workflow_rules<br>
+email_templates<br>
+notification_logs
+                            </code>
+                        </div>
+                    </div>
+
+                    <!-- Feature 1.3 API Architecture -->
+                    <div class="feature bg-white p-6 rounded-lg shadow hover:shadow-lg transition duration-300">
+                        <h3 class="text-xl font-semibold mb-3 text-secondary border-b pb-2">1.3 API Architecture</h3>
+                        <p class="font-medium text-gray-700 mb-2">Design RESTful/GraphQL APIs:</p>
+                        <ul class="list-disc ml-5 space-y-1 mt-3 text-gray-600">
+                            <li>Authentication & Authorization endpoints</li>
+                            <li>Product catalog endpoints</li>
+                            <li>Pricing engine endpoints</li>
+                            <li>Order management endpoints</li>
+                            <li>User/Company management endpoints</li>
+                            <li>Workflow automation endpoints</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Phase 2: Core Features Development (Weeks 5-16) -->
+            <section class="phase mb-12">
+                <h2 class="text-3xl font-extrabold mb-6 text-primary border-b-2 border-secondary pb-2">Phase 2: Core Features Development (Weeks 5-16)</h2>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Feature 1: Custom Catalogs & Pricing (Weeks 5-6) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 1: Custom Catalogs & Pricing (Weeks 5-6)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Admin creates custom catalogs for specific customer groups.</li>
+                            <li>Customer only sees products assigned to their catalog.</li>
+                            <li>Admin sets custom pricing per customer/group.</li>
+                        </ul>
+                        <div class="code-block">
+                            <code>
+// Technical Implementation Snippet
+GET /api/products/:id/price
+- Identify customer type
+- Check custom pricing rules
+- Apply volume discounts
+- Return final price
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Database tables: catalogs, catalog_products, product_visibility_rules</li>
+                            <li>API: CRUD operations for catalogs</li>
+                            <li>Business logic: Product filtering by customer type</li>
+                            <li>Admin UI: Catalog management interface</li>
+                        </ul>
+                    </div>
+
+                    <!-- Feature 2: Multi-Store & Synced Inventory (Weeks 7-8) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 2: Multi-Store & Synced Inventory (Weeks 7-8)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Admin manages multiple storefronts from one dashboard.</li>
+                            <li>System maintains real-time inventory sync across all stores.</li>
+                            <li>Customer sees accurate stock levels.</li>
+                        </ul>
+                        <div class="code-block">
+                            <code>
+// Inventory Sync Service
+async updateStock(productId, quantity, storeId) {
+    // Update central inventory
+    await db.inventory.update({...});
+
+    // Broadcast to all stores
+    await eventBus.publish('inventory.updated', { productId, quantity });
+}
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Database: stores, inventory, inventory_logs</li>
+                            <li>Real-time inventory tracking system</li>
+                            <li>Inventory synchronization service</li>
+                            <li>Low stock alerts & notifications</li>
+                        </ul>
+                    </div>
+
+                    <!-- Feature 3: Wholesale & Retail Pricing Controls (Week 9) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 3: Wholesale & Retail Pricing Controls (Week 9)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Admin assigns different price views to customer types.</li>
+                            <li>Wholesale customer sees wholesale pricing automatically.</li>
+                            <li>System prevents unauthorized access to wholesale prices.</li>
+                        </ul>
+                        <div class="code-block">
+                            <code>
+// Pricing Middleware Logic
+async function getPriceForUser(productId, userId) {
+    // Check for custom pricing
+    if (customPrice) return customPrice.price;
+
+    // Check tier pricing based on user type
+    return tierPrice ? tierPrice.price : product.base_price;
+}
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Customer type classification system</li>
+                            <li>Price tier management & rules engine</li>
+                            <li>API: Dynamic pricing endpoints</li>
+                            <li>UI: Price management interface</li>
+                        </ul>
+                    </div>
+
+                    <!-- Feature 4: Purchase Orders & Quoting System (Weeks 10-11) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 4: Purchase Orders & Quoting System (Weeks 10-11)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>B2B customer enters their PO number at checkout.</li>
+                            <li>Sales rep creates and sends custom quotes.</li>
+                            <li>Customer accepts/rejects quotes and converts to orders.</li>
+                        </ul>
+                        <div class="code-block">
+                            <code>
+// Quote Generation Service Snippet
+async createQuote(quoteData) {
+    // ... create quote in DB
+    await emailService.sendQuote(quote);
+    // Schedule expiration check
+    await scheduler.scheduleJob(...)
+    return quote;
+}
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Database: quotes, quote_items, purchase_orders</li>
+                            <li>Quote creation & management API</li>
+                            <li>Quote-to-order conversion logic</li>
+                            <li>Quote expiration automation</li>
+                        </ul>
+                    </div>
+
+                    <!-- Feature 5: Company Credit & Payment Controls (Week 12) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 5: Company Credit & Payment Controls (Week 12)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Admin sets credit limits for company accounts.</li>
+                            <li>Company buyer pays using account credit.</li>
+                            <li>System enforces credit limits and payment terms.</li>
+                        </ul>
+                        <div class="code-block">
+                            <code>
+// Credit Management Service Snippet
+async checkCreditLimit(companyId, orderAmount) {
+    const availableCredit = company.credit_limit - currentBalance;
+    return availableCredit >= orderAmount; // boolean
+}
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Database: credit_accounts, credit_transactions</li>
+                            <li>Credit limit management and usage tracking</li>
+                            <li>Payment method visibility rules</li>
+                            <li>Invoicing system implementation</li>
+                        </ul>
+                    </div>
+
+                    <!-- Feature 6: Workflow Automation (Weeks 13-14) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 6: Workflow Automation (Weeks 13-14)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Admin creates automated email workflows.</li>
+                            <li>System sends order updates automatically.</li>
+                            <li>Marketer sets up abandoned cart recovery.</li>
+                        </ul>
+                        <div class="code-block h-64 overflow-y-auto">
+                            <code>
+// Workflow Rule Engine Example
+const abandonedCartRule = {
+    trigger: 'cart.abandoned',
+    conditions: [...],
+    actions: [
+        {
+            type: 'send_email',
+            template: 'abandoned_cart_recovery',
+            delay: 7200 // 2 hours
+        }
+    ]
+};
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Rule engine core logic and event tracking</li>
+                            <li>Email service integration and template management</li>
+                            <li>Abandoned cart detection</li>
+                            <li>Admin UI: Workflow builder (drag-drop)</li>
+                        </ul>
+                        
+                        <!-- NEW GEMINI FEATURE 2: Workflow Rule Generator -->
+                        <div class="mt-6 p-4 bg-blue-50 rounded-lg border-t border-blue-200">
+                            <h4 class="text-lg font-bold text-blue-800">✨ AI Workflow Rule Generator</h4>
+                            <p class="text-sm text-gray-600 mb-2">Describe a complex business rule and generate a ready-to-use JSON template.</p>
+                            <input type="text" id="workflow-prompt" placeholder="e.g., Email manager if an order over $50k is placed by a new customer."
+                                class="w-full p-2 border border-blue-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-sm mb-3">
+                            <button id="workflow-button" onclick="generateWorkflowRule()"
+                                class="w-full bg-blue-600 text-white font-semibold py-2 rounded-lg hover:bg-blue-700 transition duration-150">
+                                Generate Rule JSON
+                            </button>
+                            <div id="workflow-output"></div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 7: Role-Based Access & Permissions (Week 15) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 7: Role-Based Access & Permissions (Week 15)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Admin defines custom user roles.</li>
+                            <li>System enforces permissions at API and UI levels.</li>
+                            <li>User only sees features/products they have access to.</li>
+                        </ul>
+                        <div class="code-block">
+                            <code>
+// API Route Protection Example
+app.get('/api/products',
+    authenticate,
+    requirePermission('products', 'read'),
+    async (req, res) => { /* ... */ }
+);
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Database: roles, permissions, role_permissions</li>
+                            <li>Permission checking middleware</li>
+                            <li>Role management API and default templates</li>
+                            <li>Frontend: Dynamic UI based on permissions</li>
+                        </ul>
+                    </div>
+
+                    <!-- Feature 8: Volume Pricing & Bulk Ordering (Week 16) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 8: Volume Pricing & Bulk Ordering (Week 16)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Customer sees tiered pricing based on quantity.</li>
+                            <li>Customer quickly reorders from previous orders.</li>
+                            <li>Purchasing manager creates shared shopping lists.</li>
+                        </ul>
+                        <div class="code-block h-64 overflow-y-auto">
+                            <code>
+// Volume Pricing Calculator Snippet
+async calculatePrice(productId, quantity, customerId) {
+    // Find applicable discount tier
+    if (applicableTier) {
+        return { unit_price: basePrice * (1 - discount), total: ... };
+    }
+    return { unit_price: basePrice, total: basePrice * quantity };
+}
+                            </code>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Volume discount calculation engine</li>
+                            <li>Quick reorder functionality implementation</li>
+                            <li>Shared list management (DB: shared_lists)</li>
+                            <li>UI: Tiered pricing display & bulk import</li>
+                        </ul>
+                    </div>
+
+                    <!-- Feature 9: Headless Architecture & Integrations (Week 17-18) -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl col-span-full">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Feature 9: Headless Architecture & Integrations (Week 17-18)</h3>
+                        <p class="text-sm font-medium text-secondary-600">Key User Stories:</p>
+                        <ul class="list-disc ml-5 mb-3 text-gray-600">
+                            <li>Developer integrates with external systems via API.</li>
+                            <li>Admin connects to ERP/CRM systems.</li>
+                            <li>Mobile user gets a fast, responsive experience.</li>
+                        </ul>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="code-block">
+                                <span class="font-bold text-lg mb-2 block">API Gateway Pattern</span>
+                                <code>
+class APIGateway {
+    // Handles rate limiting, authentication, and routing
+    async handleRequest(endpoint, method, data, authToken) {
+        await this.checkRateLimit(authToken);
+        const user = await this.authenticate(authToken);
+        const result = await this.route(endpoint, method, data, user);
+        return result;
+    }
+}
+                                </code>
+                            </div>
+                            <div class="code-block">
+                                <span class="font-bold text-lg mb-2 block">ERP Integration Example</span>
+                                <code>
+class ERPIntegration {
+    async syncInventory() {
+        // Pull data from ERP and update local inventory
+    }
+    async pushOrder(order) {
+        // Send order data to ERP for fulfillment
+    }
+}
+                                </code>
+                            </div>
+                        </div>
+                        <p class="font-bold mt-4 mb-2">Tasks:</p>
+                        <ul class="task-list text-gray-600 grid md:grid-cols-2 gap-x-4">
+                            <li>RESTful API documentation (OpenAPI/Swagger)</li>
+                            <li>API authentication (OAuth2/JWT) & Rate limiting</li>
+                            <li>Webhook system for real-time events</li>
+                            <li>Integration adapters (ERP, CRM, Accounting)</li>
+                            <li>Mobile-optimized frontend (Headless)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Phase 3, 4, 5 and supporting sections -->
+            <section class="phase mb-12">
+                <h2 class="text-3xl font-extrabold mb-6 text-primary border-b-2 border-secondary pb-2">Testing, Deployment, & Post-Launch</h2>
+
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <!-- Phase 3: Testing & QA -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-secondary">Phase 3: Testing & QA (Weeks 19-20)</h3>
+                        <p class="font-bold mt-4 mb-2">Testing Strategy:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Unit tests (80%+ coverage)</li>
+                            <li>Integration & E2E tests for critical flows</li>
+                            <li>Performance (load/stress) testing</li>
+                            <li>Security testing (OWASP Top 10)</li>
+                            <li>UAT with select beta customers</li>
+                        </ul>
+                    </div>
+
+                    <!-- Phase 4: Deployment & Launch -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-secondary">Phase 4: Deployment & Launch (Weeks 21-22)</h3>
+                        <p class="font-bold mt-4 mb-2">Recommended Cloud Setup (AWS):</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Application: ECS/EKS or EC2 Auto Scaling</li>
+                            <li>Database: RDS (PostgreSQL)</li>
+                            <li>Storage: S3, CDN: CloudFront</li>
+                            <li>CI/CD: GitHub Actions + AWS CodePipeline</li>
+                            <li>Monitoring & Alerting configured</li>
+                        </ul>
+                    </div>
+
+                    <!-- Phase 5: Post-Launch -->
+                    <div class="feature bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-secondary">Phase 5: Post-Launch (Week 23+)</h3>
+                        <p class="font-bold mt-4 mb-2">Key Activities:</p>
+                        <ul class="task-list text-gray-600">
+                            <li>Monitor application performance (response times)</li>
+                            <li>Track user behavior analytics</li>
+                            <li>Gather customer feedback and fix bugs</li>
+                            <li>Prioritize feature requests for next iteration</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Supporting Information Section -->
+            <section class="mb-12">
+                <h2 class="text-3xl font-extrabold mb-6 text-primary border-b-2 border-secondary pb-2">Supporting Information</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Team Structure & Tools -->
+                    <div class="bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Team Structure & Tools</h3>
+                        <p class="font-bold">Recommended Team:</p>
+                        <ul class="task-list text-gray-600 mb-4">
+                            <li>1 Project Manager/Product Owner</li>
+                            <li>1 Backend Lead + 2 Backend Developers</li>
+                            <li>1 Frontend Lead + 2 Frontend Developers</li>
+                            <li>1 DevOps Engineer, 1 QA Engineer, 1 UI/UX Designer</li>
+                        </ul>
+                        <p class="font-bold">Must-Have Tools:</p>
+                        <ol class="list-decimal ml-5 text-gray-600">
+                            <li>Version Control: GitHub/GitLab</li>
+                            <li>Project Management: Jira/Linear</li>
+                            <li>Documentation: Notion/Confluence</li>
+                            <li>Monitoring: Datadog/New Relic</li>
+                        </ol>
+                    </div>
+
+                    <!-- Budget & Risks -->
+                    <div class="bg-white p-6 rounded-lg shadow-xl">
+                        <h3 class="text-xl font-bold mb-3 text-primary">Budget Estimate & Risk Mitigation</h3>
+                        <p class="font-bold">Development Costs (22 weeks, Rough):</p>
+                        <ul class="task-list text-gray-600 mb-4">
+                            <li>Team of 10: ~$300K - $500K</li>
+                            <li>Infrastructure (Year 1) & Third-party services: ~$30K - $70K</li>
+                            <li><span class="font-extrabold text-red-600">Total: $330K - $570K</span></li>
+                        </ul>
+
+                        <p class="font-bold">Key Risks:</p>
+                        <ol class="list-decimal ml-5 text-gray-600">
+                            <li>Scope Creep: Use agile methodology, prioritize MVP.</li>
+                            <li>Integration Complexity: Build flexible adapters.</li>
+                            <li>Performance Issues: Implement caching early, plan for scale.</li>
+                            <li>Security Vulnerabilities: Regular security audits.</li>
+                        </ol>
+                        
+                        <!-- NEW GEMINI FEATURE 1: Risk Analyst -->
+                        <div class="mt-6 pt-4 border-t border-gray-200">
+                            <h4 class="text-lg font-bold text-red-700 mb-2">✨ AI Project Risk Analyst</h4>
+                            <p class="text-sm text-gray-600 mb-3">Uses Gemini with Google Search to analyze the current plan for real-world risks (security, scale, timeline).</p>
+                            <button id="risk-analysis-button" onclick="runRiskAnalysis()"
+                                class="w-full bg-red-600 text-white font-semibold py-2 rounded-lg hover:bg-red-700 transition duration-150">
+                                Run Technical Risk Assessment
+                            </button>
+                            <div id="risk-analysis-output"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Success Metrics Section -->
+            <section class="mb-12">
+                <h2 class="text-3xl font-extrabold mb-6 text-primary border-b-2 border-secondary pb-2">Success Metrics</h2>
+                <div class="bg-white p-6 rounded-lg shadow-xl">
+                    <h3 class="text-xl font-bold mb-3 text-primary">KPIs to Track:</h3>
+                    <ul id="kpi-list" class="task-list text-gray-600">
+                        <li>User registration rate</li>
+                        <li>Order conversion rate</li>
+                        <li>Average order value</li>
+                        <li>Quote-to-order conversion</li>
+                        <li>System uptime (target: 99.9%)</li>
+                        <li>API response time (target: &lt;200ms)</li>
+                        <li>Customer satisfaction score</li>
+                        <li>Monthly recurring revenue (MRR)</li>
+                    </ul>
+
+                    <!-- NEW GEMINI FEATURE 3: KPI Technical Logger -->
+                    <div class="mt-6 p-4 bg-green-50 rounded-lg border-t border-green-200">
+                        <h4 class="text-lg font-bold text-green-800">✨ AI KPI Logging Strategist</h4>
+                        <p class="text-sm text-gray-600 mb-3">Generate detailed, technical logging requirements for the listed KPIs.</p>
+                        <button id="kpi-analysis-button" onclick="analyzeKPIs()"
+                            class="w-full bg-green-600 text-white font-semibold py-2 rounded-lg hover:bg-green-700 transition duration-150">
+                            Generate Logging Requirements
+                        </button>
+                        <div id="kpi-analysis-output"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Next Steps -->
+            <section class="bg-primary text-white p-8 rounded-xl shadow-2xl">
+                <h2 class="text-3xl font-extrabold mb-4">Next Steps</h2>
+                <p class="text-lg mb-4">Immediate actions to kick off the project:</p>
+                <ul class="text-lg space-y-2">
+                    <li class="flex items-center"><svg class="w-6 h-6 mr-3 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Finalize tech stack decision</li>
+                    <li class="flex items-center"><svg class="w-6 h-6 mr-3 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Assemble development team</li>
+                    <li class="flex items-center"><svg class="w-6 h-6 mr-3 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Create detailed database schema</li>
+                    <li class="flex items-center"><svg class="w-6 h-6 mr-3 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Sprint planning for Phase 1</li>
+                </ul>
+                <p class="mt-6 text-xl font-semibold">Ready to start building? Let’s begin with Phase 1!</p>
+            </section>
+
+        </div>
+    </main>
+</body>
+</html>
+
